@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080d18">
+<title>ATLAS — Assistente pessoal</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#101a2b;--panel2:#14223a;--line:#243550;--blue:#4b9cff;--cyan:#63d4ff;--text:#edf4ff;--muted:#91a4bf;--danger:#ff6b78}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#17345b 0%,var(--bg) 55%);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,input,textarea{font:inherit}button{cursor:pointer}
+.app{max-width:900px;margin:auto;min-height:100vh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 4px 14px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px}.orb{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c4f2ff,#3895ff 35%,#102c61 72%);box-shadow:0 0 24px #318dff66}
+h1{font-size:18px;letter-spacing:3px;margin:0}.sub{font-size:11px;color:var(--muted);letter-spacing:1.4px}
+.status{font-size:11px;color:#8ee4bd;border:1px solid #285f50;border-radius:99px;padding:5px 9px}
+nav{display:flex;gap:8px;padding:13px 0}nav button,.secondary{border:1px solid var(--line);background:#0d1727;color:var(--muted);border-radius:12px;padding:9px 13px}
+nav button.active{background:#15345c;border-color:#3478bd;color:white}
+main{flex:1;display:flex;flex-direction:column;min-height:0}.view{display:none;flex:1;min-height:0}.view.active{display:flex;flex-direction:column}
+.chatlog{flex:1;overflow:auto;padding:12px 2px 18px;display:flex;flex-direction:column;gap:12px;min-height:260px}
+.welcome{margin:auto;text-align:center;max-width:440px;padding:28px 16px;color:var(--muted)}.welcome h2{color:var(--text);font-size:25px;margin:10px 0 4px}.welcome p{margin:4px 0}
+.bubble{max-width:88%;padding:12px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-end;background:#174477;border:1px solid #2865a1}.atlas{align-self:flex-start;background:var(--panel);border:1px solid var(--line)}
+.tag{font-size:10px;color:var(--cyan);letter-spacing:1px;margin-bottom:4px}
+.composer{display:flex;gap:8px;padding:10px 0 14px;border-top:1px solid var(--line)}textarea{resize:none;min-height:48px;max-height:130px;flex:1;background:#0e192a;border:1px solid var(--line);border-radius:14px;color:var(--text);padding:12px;outline:none}textarea:focus,input:focus{border-color:var(--blue)}
+.send{border:0;border-radius:14px;background:linear-gradient(135deg,#2679d4,#39b5df);color:white;font-weight:700;padding:0 17px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:8px 0}
+h2{font-size:20px;margin:8px 0 12px}h3{font-size:15px;margin:0 0 6px}
+.muted{color:var(--muted);font-size:13px}.memory{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;border-bottom:1px solid var(--line);padding:12px 0}.memory:last-child{border:0}
+.memory p{margin:3px 0 0;overflow-wrap:anywhere}.actions{display:flex;gap:6px;flex-shrink:0}.small{padding:6px 9px;font-size:12px;border-radius:9px}.edit{background:#183b63;color:#dcecff;border:1px solid #315c89}.delete{background:#351d2a;color:#ffc2c8;border:1px solid #703342}
+input{width:100%;background:#0d1727;border:1px solid var(--line);border-radius:11px;color:var(--text);padding:11px;margin:5px 0 10px}
+.primary{background:#1e65ad;color:white;border:0;border-radius:11px;padding:10px 14px}.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}
+footer{text-align:center;color:#60738e;font-size:10px;padding:6px 0 10px}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+@media(min-width:700px){.app{padding-left:24px;padding-right:24px}.chatlog{padding:22px 8px}.bubble{max-width:75%}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand"><div class="orb"></div><div><h1>ATLAS</h1><div class="sub">ASSISTENTE PESSOAL</div></div></div><div class="status">● MEMÓRIA LOCAL</div></header>
+<nav><button class="active" data-tab="chat">Conversar</button><button data-tab="memory">Memória <span id="memCount">0</span></button><button data-tab="settings">Configurações</button></nav>
+<main>
+<section id="chat" class="view active"><div class="chatlog" id="chatlog"><div class="welcome"><div class="orb" style="margin:auto;width:58px;height:58px"></div><h2>Olá. Eu sou o ATLAS.</h2><p>Seu espaço pessoal de conversa e memória.</p><p class="muted">Esta versão já salva conversas e memórias neste aparelho.</p></div></div><div class="composer"><textarea id="message" rows="1" placeholder="Escreva uma mensagem..."></textarea><button class="send" id="send">Enviar</button></div></section>
+<section id="memory" class="view"><h2>Memória do ATLAS</h2><p class="muted">Informações identificadas nas conversas. Revise, edite ou apague quando quiser.</p><div class="panel"><div class="row"><button class="primary" id="export">Exportar backup</button><button class="secondary" id="importBtn">Importar backup</button><input id="importFile" type="file" accept="application/json" hidden></div></div><div class="panel" id="memoryList"></div></section>
+<section id="settings" class="view"><h2>Configurações</h2><div class="panel"><h3>Personalidade</h3><p class="muted">Equilibrada: inteligente, direta e natural.</p><h3>Privacidade</h3><p class="muted">As conversas e memórias desta versão ficam no armazenamento deste navegador. Não existe sincronização automática entre aparelhos.</p><h3>Motor de inteligência</h3><p class="muted">Versão 0.1: respostas locais simples. Um modelo de linguagem real será conectado numa próxima etapa.</p></div><div class="panel"><h3>Dados</h3><p class="muted">Apagar tudo remove conversas e memórias deste navegador. Faça backup antes.</p><button class="delete small" id="clearAll">Apagar todos os dados</button></div><div class="panel"><h3>Sobre</h3><p class="muted">ATLAS v0.1 — protótipo pessoal gratuito.</p></div></section>
+</main><footer>ATLAS v0.1 · Seus dados permanecem neste navegador</footer>
+</div>
+<script>
+const DB_NAME='atlas_local_v1';
+let db;
+function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB_NAME,1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('messages',{keyPath:'id',autoIncrement:true});d.createObjectStore('memories',{keyPath:'id',autoIncrement:true});};r.onsuccess=()=>{db=r.result;resolve(db)};r.onerror=()=>reject(r.error)})}
+function store(name,mode='readonly'){return db.transaction(name,mode).objectStore(name)}
+function all(name){return new Promise((res,rej)=>{const r=store(name).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function add(name,obj){return new Promise((res,rej)=>{const r=store(name,'readwrite').add(obj);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function put(name,obj){return new Promise((res,rej)=>{const r=store(name,'readwrite').put(obj);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function del(name,id){return new Promise((res,rej)=>{const r=store(name,'readwrite').delete(id);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+function clear(name){return new Promise((res,rej)=>{const r=store(name,'readwrite').clear();r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+const $=s=>document.querySelector(s);
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function bubble(role,text){const log=$('#chatlog');const welcome=log.querySelector('.welcome');if(welcome)welcome.remove();const el=document.createElement('div');el.className='bubble '+(role==='user'?'user':'atlas');el.innerHTML=(role==='assistant'?'<div class="tag">ATLAS</div>':'')+escapeHTML(text);log.appendChild(el);log.scrollTop=log.scrollHeight}
+async function renderChat(){const msgs=await all('messages');const log=$('#chatlog');log.innerHTML='';if(!msgs.length){log.innerHTML='<div class="welcome"><div class="orb" style="margin:auto;width:58px;height:58px"></div><h2>Olá. Eu sou o ATLAS.</h2><p>Seu espaço pessoal de conversa e memória.</p><p class="muted">Esta versão já salva conversas e memórias neste aparelho.</p></div>';return}msgs.forEach(m=>bubble(m.role,m.text))}
+function detectMemory(text){
+ const patterns=[
+  [/^(?:meu nome é|me chamo)\s+(.+)/i,'Nome'],
+  [/^(?:eu gosto de|gosto de)\s+(.+)/i,'Gosto'],
+  [/^(?:eu prefiro|prefiro)\s+(.+)/i,'Preferência'],
+  [/^(?:meu objetivo é|quero aprender)\s+(.+)/i,'Objetivo'],
+  [/^(?:lembre que|lembre-se que|guarde que)\s+(.+)/i,'Informação']
+ ];
+ for(const [re,kind] of patterns){const m=text.trim().match(re);if(m&&m[1])return {kind,text:m[1].trim().replace(/[.!?]+$/,'')}}
+ return null;
+}
+async function saveMemory(candidate){const existing=await all('memories');if(existing.some(m=>m.text.toLowerCase()===candidate.text.toLowerCase()))return false;await add('memories',{...candidate,created:Date.now()});return true}
+async function respond(text){
+ const lower=text.toLowerCase();const memories=await all('memories');
+ if(/^(oi|olá|ola|e aí|eai)\b/.test(lower))return 'Olá! Sou o ATLAS. Ainda estou na versão inicial, mas já consigo manter seu histórico e guardar algumas informações úteis.';
+ if(lower.includes('quem sou')||lower.includes('o que você lembra'))return memories.length?'Estas são algumas coisas que tenho na memória:\n'+memories.slice(-8).map(m=>'• '+m.kind+': '+m.text).join('\n'):'Ainda não tenho memórias salvas. Você pode me contar algo sobre você.';
+ if(lower.includes('ajuda')||lower.includes('o que você faz'))return 'Nesta versão consigo conversar de forma básica, salvar o histórico e identificar algumas informações para a memória. O modelo generativo completo ainda será integrado.';
+ if(lower.includes('obrigad'))return 'Disponha. Informação útil: posso guardar preferências e fatos que você compartilhar.';
+ if(lower.includes('hora')||lower.includes('data'))return 'A data e hora do aparelho são: '+new Date().toLocaleString('pt-BR')+'.';
+ return 'Entendi. Ainda estou no modo inicial: meu motor de respostas é simples e não tenho um modelo de linguagem conectado. Posso, porém, guardar informações úteis e manter esta conversa. Na próxima etapa vamos conectar um modelo de IA de verdade.';
+}
+async function send(){
+ const field=$('#message'),text=field.value.trim();if(!text)return;field.value='';
+ await add('messages',{role:'user',text,created:Date.now()});bubble('user',text);
+ const candidate=detectMemory(text);let prefix='';
+ if(candidate){const saved=await saveMemory(candidate);if(saved)prefix='Guardei na memória: '+candidate.kind+' — '+candidate.text+'. Você pode revisar ou apagar isso na aba Memória.\n\n';}
+ const answer=prefix+await respond(text);await add('messages',{role:'assistant',text:answer,created:Date.now()});bubble('assistant',answer);await updateCount();
+}
+async function renderMemories(){const list=$('#memoryList'),mem=await all('memories');list.innerHTML='';if(!mem.length){list.innerHTML='<div class="empty">Nenhuma memória salva ainda.<br><span class="muted">Experimente: “Eu prefiro respostas curtas”.</span></div>'}for(const m of mem){const item=document.createElement('div');item.className='memory';item.innerHTML='<div><div class="tag">'+escapeHTML(m.kind)+'</div><p>'+escapeHTML(m.text)+'</p></div><div class="actions"><button class="small edit">Editar</button><button class="small delete">Apagar</button></div>';item.querySelector('.edit').onclick=async()=>{const v=prompt('Editar memória:',m.text);if(v&&v.trim()){m.text=v.trim();await put('memories',m);renderMemories();updateCount()}};item.querySelector('.delete').onclick=async()=>{if(confirm('Apagar esta memória?')){await del('memories',m.id);renderMemories();updateCount()}};list.appendChild(item)}}
+async function updateCount(){$('#memCount').textContent=String((await all('memories')).length)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===b.dataset.tab));if(b.dataset.tab==='memory')renderMemories()});
+$('#send').onclick=send;$('#message').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+$('#export').onclick=async()=>{const data={app:'ATLAS',version:'0.1',messages:await all('messages'),memories:await all('memories')};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='atlas-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('#importBtn').onclick=()=>$('#importFile').click();
+$('#importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.memories)||!Array.isArray(d.messages))throw Error();for(const m of d.memories)await add('memories',{kind:String(m.kind||'Importada'),text:String(m.text||''),created:Date.now()});for(const m of d.messages)await add('messages',{role:m.role==='user'?'user':'assistant',text:String(m.text||''),created:Date.now()});await renderMemories();await renderChat();await updateCount();alert('Backup importado.')}catch{alert('Arquivo de backup inválido.')}e.target.value=''};
+$('#clearAll').onclick=async()=>{if(confirm('Tem certeza? Isso apagará conversas e memórias deste navegador.')){await clear('messages');await clear('memories');await renderChat();await updateCount();alert('Dados apagados.')}};
+(async()=>{try{await openDB();await renderChat();await updateCount()}catch(e){alert('Não foi possível iniciar o armazenamento local neste navegador. Abra o ATLAS por um endereço HTTPS.')}})();
+</script>
+</body></html>
