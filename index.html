@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171b20">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <title>ATLAS</title>
+</head>
+
+<body>
+  <header>
+    <h1>ATLAS</h1>
+    <p>Seu assistente pessoal inteligente</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>Central de conversa</h2>
+      <div id="chat">
+        ATLAS iniciado. Inteligência artificial ainda não conectada.
+      </div>
+      <input id="mensagem" placeholder="Escreva uma mensagem...">
+      <button onclick="enviar()">Enviar</button>
+    </section>
+
+    <section>
+      <h2>Painel de informações</h2>
+      <p>Status: <strong>Protótipo ativo</strong></p>
+      <p>Inteligência artificial: <strong>Não conectada</strong></p>
+      <p>Memória local: <strong>Ativa neste navegador</strong></p>
+    </section>
+
+    <section>
+      <h2>Notas do ATLAS</h2>
+      <textarea id="notas" placeholder="Suas anotações..."></textarea>
+      <button onclick="salvar()">Salvar notas</button>
+      <small id="status"></small>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
