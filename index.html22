@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATLAS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#171b20;color:#e8f3f5;font-family:Arial,sans-serif}
+header{padding:22px;background:#20272e;border-bottom:1px solid #34434a}
+h1{margin:0;color:#42d9e8;letter-spacing:3px}
+header p{color:#9aabb2;margin-bottom:0}
+main{padding:18px;max-width:850px;margin:auto}
+section{background:#20272e;border:1px solid #34434a;border-radius:14px;padding:18px;margin-bottom:16px}
+h2{font-size:17px;color:#42d9e8}
+#chat{height:240px;overflow:auto;color:#dce8eb}
+input,textarea{width:100%;padding:13px;border-radius:9px;border:1px solid #40545c;background:#171b20;color:white;margin:6px 0}
+button{background:#42d9e8;color:#102126;border:0;padding:12px 18px;border-radius:9px;font-weight:bold}
+small{color:#93a6ad}
+</style>
+</head>
+<body>
+<header>
+<h1>ATLAS</h1>
+<p>Seu assistente pessoal inteligente</p>
+</header>
+<main>
+<section>
+<h2>Central de conversa</h2>
+<div id="chat">ATLAS iniciado. A inteligência artificial ainda não está conectada.</div>
+<input id="mensagem" placeholder="Escreva uma mensagem...">
+<button onclick="enviar()">Enviar</button>
+</section>
+<section>
+<h2>Painel de informações</h2>
+<p>Status: <strong>Protótipo ativo</strong></p>
+<p>Inteligência artificial: <strong>Não conectada</strong></p>
+<p>Memória local: <strong>Ativa neste navegador</strong></p>
+</section>
+<section>
+<h2>Notas do ATLAS</h2>
+<textarea id="notas" placeholder="Suas anotações..."></textarea>
+<button onclick="salvar()">Salvar notas</button>
+<small id="status"></small>
+</section>
+</main>
+<script>
+const chat=document.getElementById('chat');
+const notas=document.getElementById('notas');
+notas.value=localStorage.getItem('atlas_notas')||'';
+function enviar(){
+const campo=document.getElementById('mensagem');
+if(!campo.value.trim())return;
+chat.innerHTML+='<p><strong>Você:</strong> '+campo.value.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p><p><strong>ATLAS:</strong> Ainda não estou conectado a uma IA.</p>';
+campo.value='';
+chat.scrollTop=chat.scrollHeight;
+}
+function salvar(){
+localStorage.setItem('atlas_notas',notas.value);
+document.getElementById('status').textContent='Notas salvas neste navegador.';
+}
+</script>
+</body>
+</html>
